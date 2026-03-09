@@ -634,7 +634,7 @@ void SpecialFunctionHandler::handleGetErrno(ExecutionState &state,
   // Retrieve the memory object of the errno variable
   ObjectPair result;
   bool resolved = state.addressSpace.resolveOne(
-      ConstantExpr::create((uint64_t)errno_addr, Expr::Int64), result);
+      ConstantExpr::create((uintptr_t)errno_addr, Context::get().getPointerWidth()), result);
   if (!resolved)
     executor.terminateStateOnUserError(state, "Could not resolve address for errno");
   executor.bindLocal(target, state, result.second->read(0, Expr::Int32));
@@ -655,7 +655,7 @@ void SpecialFunctionHandler::handleErrnoLocation(
 
   executor.bindLocal(
       target, state,
-      ConstantExpr::create((uint64_t)errno_addr,
+      ConstantExpr::create((uintptr_t)errno_addr,
                            executor.kmodule->targetData->getTypeSizeInBits(
                                target->inst->getType())));
 }

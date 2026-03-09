@@ -661,7 +661,7 @@ void Executor::initializeGlobalObject(ExecutionState &state, ObjectState *os,
 MemoryObject * Executor::addExternalObject(ExecutionState &state, 
                                            void *addr, unsigned size, 
                                            bool isReadOnly) {
-  auto mo = memory->allocateFixed(reinterpret_cast<std::uint64_t>(addr),
+  auto mo = memory->allocateFixed(static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(addr)),
                                   size, nullptr);
   ObjectState *os = bindObjectInState(state, mo, false);
   for(unsigned i = 0; i < size; i++)
@@ -2270,7 +2270,7 @@ void Executor::executeInstruction(ExecutionState &state, KInstruction *ki) {
       destinations.insert(d);
 
       // create address expression
-      const auto PE = Expr::createPointer(reinterpret_cast<std::uint64_t>(d));
+      const auto PE = Expr::createPointer(static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(d)));
       ref<Expr> e = EqExpr::create(address, PE);
 
       // exclude address from errorCase
@@ -4083,7 +4083,7 @@ void Executor::callExternalFunction(ExecutionState &state, KInstruction *target,
   int *errno_addr = getErrnoLocation(state);
   ObjectPair result;
   bool resolved = state.addressSpace.resolveOne(
-      ConstantExpr::create((uint64_t)errno_addr, Expr::Int64), result);
+      ConstantExpr::create((uintptr_t)errno_addr, Context::get().getPointerWidth()), result);
   if (!resolved)
     klee_error("Could not resolve memory object for errno");
   ref<Expr> errValueExpr = result.second->read(0, sizeof(*errno_addr) * 8);
@@ -4142,7 +4142,7 @@ void Executor::callExternalFunction(ExecutionState &state, KInstruction *target,
   // Update errno memory object with the errno value from the call
   int error = externalDispatcher->getLastErrno();
   state.addressSpace.copyInConcrete(result.first, result.second,
-                                    (uint64_t)&error,
+                                    (uintptr_t)&error,
                                     ExternalCalls == ExternalCallPolicy::All);
 #endif
 

@@ -310,11 +310,11 @@ MemoryObject *MemoryManager::allocate(uint64_t size, bool isLocal,
       }
     }
 
-    address = reinterpret_cast<std::uint64_t>(allocAddress);
+    address = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(allocAddress));
   } else {
     // Use malloc for the standard case
     if (alignment <= 8)
-      address = (uint64_t)malloc(size);
+      address = (uintptr_t)malloc(size);
     else {
       int res = posix_memalign((void **)&address, alignment, size);
       if (res < 0) {
