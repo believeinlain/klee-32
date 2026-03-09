@@ -40,7 +40,7 @@ constexpr std::uint8_t PtrBitCount = 3;
 using ExecutionTreeNodePtr =
     llvm::PointerIntPair<ExecutionTreeNode *, PtrBitCount, uint8_t>;
 
-class ExecutionTreeNode {
+class alignas(8) ExecutionTreeNode {
 public:
   enum class NodeType : std::uint8_t { Basic, Annotated };
 
